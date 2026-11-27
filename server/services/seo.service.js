@@ -88,8 +88,9 @@ const metaFor = async (pathname) => {
   const siteName = clinic.name || 'NIDAN Mother & Child Clinic';
   const fallbackText = seo.siteDescription || clinic.tagline || '';
 
-  const page = ({ title, description, image, type = 'website', status = 200, noindex = false }) => ({
+  const page = ({ title, description, image, type = 'website', status = 200, noindex = false, h1 }) => ({
     status,
+    h1: h1 || title || siteName,
     siteName,
     title: title ? `${title} | ${siteName}` : seo.siteTitle || siteName,
     description: truncate(description || fallbackText),
@@ -101,7 +102,7 @@ const metaFor = async (pathname) => {
   const missing = () => page({ title: 'Page not found', status: 404, noindex: true });
 
   // the banner picture doubles as the link-preview picture, and the browser is told to fetch it straight away
-  if (pathname === '/') return { ...page({ image: hero.imageUrl }), preloadImage: hero.imageUrl || null };
+  if (pathname === '/') return { ...page({ image: hero.imageUrl, h1: hero.heading || clinic.tagline }), preloadImage: hero.imageUrl || null };
   if (STATIC_PAGES[pathname]) return page(STATIC_PAGES[pathname](clinic));
 
   const detail = pathname.match(/^\/(doctors|services|blog)\/([^/]+)$/);
@@ -211,11 +212,12 @@ const metaTag = (attributes) =>
   `<meta data-rh="true" ${Object.entries(attributes).map(([key, value]) => `${key}="${escapeHtml(value)}"`).join(' ')} />`;
 
 /** Puts the page's own title, description, canonical URL and Open Graph tags into index.html. */
-const renderPage = (template, meta, preload = null) => {
+const renderPage = (template, meta, preload = null, extras = null) => {
   const lines = [];
   if (meta.preloadImage) lines.push(`<link rel="preload" as="image" href="${escapeHtml(meta.preloadImage)}" fetchpriority="low" />`);
   // type="application/json" is data, not a script, so the content security policy leaves it alone
   if (preload) lines.push(`<script type="application/json" id="nidan-preload">${jsonForScript(preload)}</script>`);
+  if (extras?.jsonLd) lines.push(`<script type="application/ld+json">${jsonForScript(extras.jsonLd)}</script>`);
   if (meta.noindex) lines.push(metaTag({ name: 'robots', content: 'noindex, nofollow' }));
   if (meta.description !== undefined) {
     lines.push(
@@ -239,14 +241,15 @@ const renderPage = (template, meta, preload = null) => {
   return template
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtml(meta.title)}</title>`)
     .replace(/<meta\s+name="description"[\s\S]*?\/>\s*/, () => '')
-    .replace('</head>', () => `${lines.join('\n    ')}\n  </head>`);
+    .replace('</head>', () => `${lines.join('\n    ')}\n  </head>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${extras?.fallbackHtml || ''}</div>`);
 };
 
 /* ---------- robots.txt and sitemap.xml ---------- */
 
 const robotsTxt = () =>
   env.isProd
-    ? ['User-agent: *', 'Disallow: /admin', 'Disallow: /api/', '', `Sitemap: ${env.clientUrl}/sitemap.xml`, ''].join('\n')
+    ? ['User-agent: *', 'Content-Signal: search=yes, ai-input=yes, ai-train=no', 'Disallow: /admin', 'Disallow: /api/', '', `Sitemap: ${env.clientUrl}/sitemap.xml`, ''].join('\n')
     : 'User-agent: *\nDisallow: /\n'; // never let a staging or local copy be indexed
 
 const day = (value) => new Date(value).toISOString().slice(0, 10);
