@@ -7,10 +7,10 @@ import Container from './Container.jsx';
 import Logo from './Logo.jsx';
 import MobileMenu from './MobileMenu.jsx';
 import TopBar from './TopBar.jsx';
-import { NAV_LINKS } from './navLinks.js';
+import { visibleNavLinks } from './navLinks.js';
 
 export default function Header() {
-  const { clinic } = useSite();
+  const { clinic, pages } = useSite();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
@@ -38,7 +38,7 @@ export default function Header() {
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-0.5 xl:flex">
-            {NAV_LINKS.map((link) => (
+            {visibleNavLinks(pages).map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}

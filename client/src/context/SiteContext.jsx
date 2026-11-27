@@ -15,6 +15,7 @@ export function SiteProvider({ children }) {
       settings,
       clinic: { ...siteDefaults.settings.clinic, ...settings.clinic },
       social: settings.social || {},
+      pages: settings.pages || {},
       locations,
       ownClinics: locations.filter((location) => location.isOwnClinic),
       serviceLinks: data?.services || [],

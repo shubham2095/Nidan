@@ -6,7 +6,7 @@ import { telHref, whatsappHref } from '../../utils/format.js';
 import Button from './Button.jsx';
 import Logo from './Logo.jsx';
 import { SOCIAL_LINKS as SOCIAL } from './SocialIcons.jsx';
-import { NAV_LINKS } from './navLinks.js';
+import { visibleNavLinks } from './navLinks.js';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -15,7 +15,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
  * and keyboard focus stays inside while it is open and returns to the menu button afterwards.
  */
 export default function MobileMenu({ open, onClose }) {
-  const { clinic, social, ownClinics } = useSite();
+  const { clinic, social, ownClinics, pages } = useSite();
   const panel = useRef(null);
   const closeButton = useRef(null);
 
@@ -77,7 +77,7 @@ export default function MobileMenu({ open, onClose }) {
 
         <nav aria-label="Mobile" className="px-3 py-4">
           <ul className="space-y-1">
-            {NAV_LINKS.map((link) => (
+            {visibleNavLinks(pages).map((link) => (
               <li key={link.to}>
                 <NavLink
                   to={link.to}

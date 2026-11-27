@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { LoadingState } from './components/public/States.jsx';
-import { SiteProvider } from './context/SiteContext.jsx';
+import { SiteProvider, useSite } from './context/SiteContext.jsx';
+import { isPageOn } from './components/public/navLinks.js';
 import PublicLayout from './layouts/PublicLayout.jsx';
 import HomePage from './pages/public/HomePage.jsx';
 
@@ -105,21 +106,27 @@ function AppRoutes() {
   );
 }
 
+/** Shows the page only while it is switched on in Site settings; otherwise visitors get the not-found page. */
+function Gate({ page, children }) {
+  const { pages } = useSite();
+  return isPageOn(pages, page) ? children : <NotFoundPage />;
+}
+
 function PublicRoutes() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="about-us" element={<AboutPage />} />
-        <Route path="doctors" element={<DoctorsPage />} />
-        <Route path="doctors/:slug" element={<DoctorDetailPage />} />
-        <Route path="services" element={<ServicesPage />} />
-        <Route path="services/:slug" element={<ServiceDetailPage />} />
-        <Route path="gallery" element={<GalleryPage />} />
-        <Route path="testimonials" element={<TestimonialsPage />} />
-        <Route path="blog" element={<BlogPage />} />
-        <Route path="blog/:slug" element={<BlogPostPage />} />
-        <Route path="contact-us" element={<ContactPage />} />
+        <Route path="about-us" element={<Gate page="about"><AboutPage /></Gate>} />
+        <Route path="doctors" element={<Gate page="doctors"><DoctorsPage /></Gate>} />
+        <Route path="doctors/:slug" element={<Gate page="doctors"><DoctorDetailPage /></Gate>} />
+        <Route path="services" element={<Gate page="services"><ServicesPage /></Gate>} />
+        <Route path="services/:slug" element={<Gate page="services"><ServiceDetailPage /></Gate>} />
+        <Route path="gallery" element={<Gate page="gallery"><GalleryPage /></Gate>} />
+        <Route path="testimonials" element={<Gate page="testimonials"><TestimonialsPage /></Gate>} />
+        <Route path="blog" element={<Gate page="blog"><BlogPage /></Gate>} />
+        <Route path="blog/:slug" element={<Gate page="blog"><BlogPostPage /></Gate>} />
+        <Route path="contact-us" element={<Gate page="contact"><ContactPage /></Gate>} />
         <Route path="book-appointment" element={<BookAppointmentPage />} />
         <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="*" element={<NotFoundPage />} />

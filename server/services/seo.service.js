@@ -262,12 +262,17 @@ const sitemapXml = async () => {
     }),
   ]);
 
+  // pages switched off in Site settings stay out of the sitemap
+  const pagesRow = await Setting.findOne({ where: { settingKey: 'pages' } });
+  const off = (section) => pagesRow?.settingValue?.[section] === false;
+  const PAGE_SECTION = { '/about-us': 'about', '/doctors': 'doctors', '/services': 'services', '/gallery': 'gallery', '/blog': 'blog', '/testimonials': 'testimonials', '/contact-us': 'contact' };
+
   const entries = [
     { loc: '/' },
-    ...Object.keys(STATIC_PAGES).map((loc) => ({ loc })),
-    ...doctors.map((doctor) => ({ loc: `/doctors/${doctor.slug}`, lastmod: doctor.updatedAt })),
-    ...services.map((service) => ({ loc: `/services/${service.slug}`, lastmod: service.updatedAt })),
-    ...posts.map((post) => ({ loc: `/blog/${post.slug}`, lastmod: post.updatedAt })),
+    ...Object.keys(STATIC_PAGES).filter((loc) => !off(PAGE_SECTION[loc])).map((loc) => ({ loc })),
+    ...(off('doctors') ? [] : doctors).map((doctor) => ({ loc: `/doctors/${doctor.slug}`, lastmod: doctor.updatedAt })),
+    ...(off('services') ? [] : services).map((service) => ({ loc: `/services/${service.slug}`, lastmod: service.updatedAt })),
+    ...(off('blog') ? [] : posts).map((post) => ({ loc: `/blog/${post.slug}`, lastmod: post.updatedAt })),
   ];
 
   const urls = entries

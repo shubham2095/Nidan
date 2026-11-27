@@ -248,6 +248,11 @@ const settingSchemas = {
     imageAlt: text(200).default(''),
   }),
   seo: z.object({ siteTitle: required(70), siteDescription: text(200) }),
+  // a page is on unless it is switched off here
+  pages: z.object({
+    about: z.boolean(), doctors: z.boolean(), services: z.boolean(), gallery: z.boolean(),
+    blog: z.boolean(), testimonials: z.boolean(), contact: z.boolean(),
+  }),
 };
 const settingKey = z.object({ key: z.enum(SETTING_KEYS) });
 

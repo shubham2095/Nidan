@@ -8,7 +8,7 @@ import Container from './Container.jsx';
 import Logo from './Logo.jsx';
 import Reveal from './Reveal.jsx';
 import { SOCIAL_LINKS as SOCIAL } from './SocialIcons.jsx';
-import { NAV_LINKS } from './navLinks.js';
+import { visibleNavLinks } from './navLinks.js';
 
 const MAX_SERVICE_LINKS = 7;
 // py-2 on phones gives thumbs a taller target without changing how the list looks
@@ -114,7 +114,7 @@ function ClinicCard({ location, phone }) {
 }
 
 export default function Footer() {
-  const { clinic, social, ownClinics, serviceLinks } = useSite();
+  const { clinic, social, ownClinics, serviceLinks, pages } = useSite();
   const shownServices = serviceLinks.slice(0, MAX_SERVICE_LINKS);
 
   return (
@@ -161,7 +161,7 @@ export default function Footer() {
             <nav aria-label="Footer" className="lg:col-span-2">
               <ColumnTitle>Explore</ColumnTitle>
               <ul className="space-y-1">
-                {[...NAV_LINKS.slice(1), { to: '/book-appointment', label: 'Book Appointment' }].map((item) => (
+                {[...visibleNavLinks(pages).slice(1), { to: '/book-appointment', label: 'Book Appointment' }].map((item) => (
                   <li key={item.to}>
                     <Link to={item.to} className={link}>
                       {item.label}

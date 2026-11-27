@@ -17,6 +17,7 @@ export const siteDefaults = {
     faq: [],
     about: {},
     seo: {},
+    pages: {},
   },
   locations: [],
   ownClinics: [],

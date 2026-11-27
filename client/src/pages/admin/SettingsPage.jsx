@@ -80,6 +80,15 @@ const SECTIONS = [
       { name: 'siteDescription', label: 'Site description', type: 'textarea', rows: 3, hint: 'About 150 characters' },
     ],
   },
+  {
+    key: 'pages',
+    title: 'Show or hide pages',
+    description: 'Switch a page off to remove it from the menu and footer. Visitors who open its address see a "page not found" message. Switch it back on any time.',
+    fields: [
+      ['about', 'About us'], ['doctors', 'Doctors'], ['services', 'Services'], ['gallery', 'Gallery'],
+      ['blog', 'Blog'], ['testimonials', 'Testimonials'], ['contact', 'Contact us'],
+    ].map(([name, page]) => ({ name, type: 'checkbox', default: true, checkboxLabel: `${page} page is on` })),
+  },
 ];
 
 /** Shared save behaviour: a form with its own Save button, field errors from the server, success toast. */
@@ -121,7 +130,7 @@ function SettingsForm({ settingKey, label, onSave, children, disabled = false })
 }
 
 function SimpleSection({ section, value }) {
-  const [values, setValues] = useState(() => Object.fromEntries(section.fields.map((field) => [field.name, value?.[field.name] ?? (field.type === 'checkbox' ? false : '')])));
+  const [values, setValues] = useState(() => Object.fromEntries(section.fields.map((field) => [field.name, value?.[field.name] ?? (field.default ?? (field.type === 'checkbox' ? false : ''))])));
   const change = (name, next) => setValues((current) => ({ ...current, [name]: next }));
 
   return (
